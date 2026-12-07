@@ -35,10 +35,6 @@ def main(model_name = None):
     model.to(device)
     model.load_state_dict(checkpoint["model_state_dict"])
 
-    if args.compile:
-        model = torch.compile(model)
-
-
     # Load in data
     bac_limit = checkpoint["bac_limit"] if (args.bac_limit is None) else args.bac_limit
     if args.data.lower() == "gu":

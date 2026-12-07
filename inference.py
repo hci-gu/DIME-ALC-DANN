@@ -50,8 +50,9 @@ def load_checkpoint(path: Path) -> tuple[DANN, torch.Tensor, torch.Tensor]:
     """Load a repository DANN checkpoint and its training normalization on CPU."""
     try:
         checkpoint = torch.load(path, map_location="cpu", weights_only=True)
-        print(checkpoint["threshold"])
-        print(checkpoint["bac_limit"])
+        for key in ("threshold", "bac_limit"):
+            if key in checkpoint:
+                print(checkpoint[key])
         p = Params(**checkpoint["params"])
         p.device = "cpu"
         if p.extractor_input_dimension != 6373 or p.classifier_output_dimension != 1:

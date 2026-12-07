@@ -17,6 +17,7 @@ from dac218_data import DAC218Data
 from tempfile import TemporaryDirectory
 from train import train, evaluate, objective
 from utils.argument_parsing import parse_args
+from utils.checkpoint import new_checkpoint_path, save_checkpoint
 from utils.seed_control import seed_everything
 from torch.utils.data import DataLoader, Subset
 
@@ -145,6 +146,10 @@ def main(args):
         loss_functions = (classifier_loss_fn, discriminator_loss_fn)
 
         with mlflow.start_run(run_name=run_name, tags={"run_type": "normal"}):
+            save_path = (
+                new_checkpoint_path(mlflow.active_run().data.tags["mlflow.runName"])
+                if args.save_model else None
+            )
 
             # Log parameters
             mlflow.log_params({
@@ -185,12 +190,9 @@ def main(args):
             mlflow.log_metrics(test_metrics)
 
             # Save model & optimizer
-            if args.save_model:
+            if save_path is not None:
                 model.to("cpu")
-                run_name = mlflow.active_run().data.tags["mlflow.runName"].replace(" ", "_").replace("/", "_").replace("\\", "_")
-                save_path = os.path.join("weights", f"{run_name}.pth")
-                os.makedirs("weights", exist_ok=True)
-                torch.save(
+                save_checkpoint(
                     {
                         "dataset": args.data.lower(),
                         "bac_limit": bac_limit,

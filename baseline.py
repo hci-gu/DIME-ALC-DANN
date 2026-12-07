@@ -1,4 +1,3 @@
-import os
 import torch
 import mlflow
 import torch.nn as nn
@@ -9,6 +8,7 @@ from model import MLP
 from params import Params
 from train import evaluate
 from alc_data import ALCData
+from utils.checkpoint import new_checkpoint_path, save_checkpoint
 from utils.early_stopping import EarlyStopping
 from torch.utils.data import DataLoader, Subset
 from torch.optim.lr_scheduler import ReduceLROnPlateau
@@ -75,6 +75,10 @@ def main():
     classifier_loss_fn = nn.BCEWithLogitsLoss(pos_weight=pos_weight)
 
     with mlflow.start_run():
+        save_path = (
+            new_checkpoint_path(mlflow.active_run().data.tags["mlflow.runName"], prefix="mlp-baseline-")
+            if save_model else None
+        )
 
         # Log model architecture
         architecture = {
@@ -160,12 +164,9 @@ def main():
         mlflow.log_metrics(test_metrics)
 
         # Save checkpoint
-        if save_model:
+        if save_path is not None:
             model.to("cpu")
-            run_name = mlflow.active_run().data.tags["mlflow.runName"].replace(" ", "_").replace("/", "_").replace("\\", "_")
-            save_path = os.path.join("weights",f"mlp-baseline-{run_name}.pth")
-            os.makedirs(os.path.dirname(save_path), exist_ok=True)
-            torch.save(
+            save_checkpoint(
                 {
                     "model_class": type(model).__name__,
                     "model_config": model_config,

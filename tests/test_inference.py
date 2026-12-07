@@ -81,6 +81,19 @@ def test_real_features_normalization_probability_and_rms(checkpoint_path):
     assert rms == 0
 
 
+@pytest.mark.parametrize(
+    ("metadata", "expected_output"),
+    [({}, ""), ({"threshold": 0.75}, "0.75\n"), ({"bac_limit": None}, "None\n")],
+)
+def test_checkpoint_metadata_is_printed_when_present(checkpoint_path, capsys, metadata, expected_output):
+    checkpoint = torch.load(checkpoint_path, weights_only=True)
+    torch.save({**checkpoint, **metadata}, checkpoint_path)
+
+    inference.load_checkpoint(checkpoint_path)
+
+    assert capsys.readouterr().out == expected_output
+
+
 @pytest.mark.parametrize("kind", ["missing-key", "bad-shape", "nonfinite", "negative", "bad-weights"])
 def test_incompatible_checkpoint(checkpoint_path, kind):
     checkpoint = torch.load(checkpoint_path, weights_only=True)

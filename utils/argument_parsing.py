@@ -56,7 +56,6 @@ def parse_args(profile: ArgProfile = "main") -> argparse.Namespace:
     elif profile == "evaluation":
         parser = argparse.ArgumentParser(description="Run evaluation for a logged DANN model")
         parser.add_argument("--run-name", type=str, default=None)
-        parser.add_argument("--compile", action=argparse.BooleanOptionalAction, default=False)
         parser.add_argument("--seed", type=int, default=None)
         parser.add_argument("--bac-limit", type=non_negative_float, default=None)
         parser.add_argument("--verbose", action="store_true", default=False)
