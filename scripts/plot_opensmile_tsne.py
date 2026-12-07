@@ -257,6 +257,7 @@ def main() -> None:
     if not np.isfinite(args.perplexity) or args.perplexity <= 0:
         parser.error("--perplexity must be a positive finite number")
 
+    output_suffix = "aggregated" if args.aggregate_speakers else "utterances"
     datasets = {}
     for key, name in dataset_names.items():
         root = getattr(args, f"{key}_dir")
@@ -273,7 +274,7 @@ def main() -> None:
             features, args.perplexity, args.seed, f"{name} by condition"
         )
         save_speaker_plot(
-            args.output_dir / f"tsne-{name.lower()}-by-speaker.png", name, speaker_embedding, group_rows,
+            args.output_dir / f"tsne-{name.lower()}-by-speaker-{output_suffix}.png", name, speaker_embedding, group_rows,
         )
         datasets[name] = (features, conditions, separate)
         del utterances
@@ -297,12 +298,12 @@ def main() -> None:
             mask = conditions == condition
             by_condition.append((separate[mask], label, CONDITION_COLORS[condition], marker))
             by_dataset_and_condition.append((points[mask], f"{name} {label.lower()}", color, marker))
-        save_plot(args.output_dir / f"tsne-{name.lower()}-by-condition.png",
+        save_plot(args.output_dir / f"tsne-{name.lower()}-by-condition-{output_suffix}.png",
                   f"{name} OpenSMILE t-SNE by condition", by_condition, point_description)
 
-    save_plot(args.output or args.output_dir / "tsne-all-by-dataset.png",
+    save_plot(args.output or args.output_dir / f"tsne-all-by-dataset-{output_suffix}.png",
               "OpenSMILE t-SNE by dataset", by_dataset, point_description)
-    save_plot(args.output_dir / "tsne-all-by-dataset-and-condition.png",
+    save_plot(args.output_dir / f"tsne-all-by-dataset-and-condition-{output_suffix}.png",
               "OpenSMILE t-SNE by dataset and condition", by_dataset_and_condition,
               point_description)
 
