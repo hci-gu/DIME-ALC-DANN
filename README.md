@@ -92,8 +92,3 @@ For a remote machine, forward the port over SSH and open `http://127.0.0.1:5000`
 ```bash
 ssh -L 5000:127.0.0.1:5000 user@REMOTE_HOSTNAME
 ```
-
-### Useful links
-
-- [openSMILE Python documentation](https://audeering.github.io/opensmile-python/)
-- [PyTorch DANN example](https://github.com/NaJaeMin92/pytorch-DANN)
